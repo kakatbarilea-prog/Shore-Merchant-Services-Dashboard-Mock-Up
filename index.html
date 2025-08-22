@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sales Dashboard - Segwik for Mike</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    select {
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="bg-gray-900 text-white p-8 font-sans">
+  <div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-3xl font-bold">Shore Merchant Services Dashboard</h1>
+      <div class="space-x-4">
+        <select id="timeFilter" class="bg-gray-800 text-white px-3 py-1 rounded">
+          <option value="7">Last 7 Days</option>
+          <option value="30">Last 30 Days</option>
+          <option value="90">Quarter to Date</option>
+          <option value="365">Year to Date</option>
+        </select>
+        <select id="repFilter" class="bg-gray-800 text-white px-3 py-1 rounded">
+          <option value="all">All Reps</option>
+          <option value="anna">Anna Cole</option>
+          <option value="chris">Chris Miles</option>
+          <option value="jennifer">Jennifer Voss</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div id="statsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8"></div>
+
+    <!-- Journey Progress by Segment -->
+    <div class="bg-gray-800 p-6 rounded-lg shadow mb-8">
+      <h2 class="text-2xl font-semibold mb-4">Follow-Up Journey Progress</h2>
+      <div class="space-y-4">
+        <div><p>Trades</p><div class="w-full bg-gray-700 rounded-full h-4"><div class="bg-green-500 h-4 rounded-full" style="width: 60%"></div></div></div>
+        <div><p>Real Estate</p><div class="w-full bg-gray-700 rounded-full h-4"><div class="bg-blue-500 h-4 rounded-full" style="width: 45%"></div></div></div>
+        <div><p>Retail & Restaurant</p><div class="w-full bg-gray-700 rounded-full h-4"><div class="bg-yellow-400 h-4 rounded-full" style="width: 75%"></div></div></div>
+        <div><p>Non-Profit</p><div class="w-full bg-gray-700 rounded-full h-4"><div class="bg-purple-500 h-4 rounded-full" style="width: 30%"></div></div></div>
+      </div>
+    </div>
+
+    <!-- Token Usage Snapshot -->
+    <div class="bg-gray-800 p-6 rounded-lg shadow mb-8">
+      <h2 class="text-2xl font-semibold mb-4">Token Usage Snapshot</h2>
+      <p class="text-sm text-gray-400 mb-2">Total tokens used this month: <span class="text-white font-bold">3,120</span></p>
+      <ul class="space-y-1 text-sm">
+        <li>🧠 AI Insights: 850</li>
+        <li>📤 SMS/Email Messaging: 1,750</li>
+        <li>🛠️ Done-For-You Support: 520</li>
+      </ul>
+    </div>
+
+    <!-- Rep Onboarding Tracker -->
+    <div class="bg-gray-800 p-6 rounded-lg shadow mb-8">
+      <h2 class="text-2xl font-semibold mb-4">Rep Onboarding Status</h2>
+      <ul class="space-y-2 text-sm">
+        <li>✅ Jennifer Voss – Fully Onboarded</li>
+        <li>✅ Chris Miles – Fully Onboarded</li>
+        <li>⚠️ Anna Cole – Missing Calendar Integration</li>
+        <li>❌ Drew Nash – Not Started</li>
+      </ul>
+    </div>
+
+    <!-- Smart Feed / Highlights -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+      <div class="bg-gray-800 p-6 rounded-lg shadow">
+        <h2 class="text-2xl font-semibold mb-4">Top Reps This Period</h2>
+        <ul class="space-y-4">
+          <li class="flex items-center space-x-4"><img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Jennifer Voss" class="w-10 h-10 rounded-full"><span>🥇 Jennifer Voss - 193 Meetings</span></li>
+          <li class="flex items-center space-x-4"><img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Chris Miles" class="w-10 h-10 rounded-full"><span>🥈 Chris Miles - 161 Meetings</span></li>
+          <li class="flex items-center space-x-4"><img src="https://randomuser.me/api/portraits/women/68.jpg" alt="Anna Cole" class="w-10 h-10 rounded-full"><span>🥉 Anna Cole - 147 Meetings</span></li>
+        </ul>
+      </div>
+      <div class="bg-gray-800 p-6 rounded-lg shadow">
+        <h2 class="text-2xl font-semibold mb-4">AI Suggestions</h2>
+        <ul class="space-y-2 text-sm">
+          <li>📬 Follow up with 6 high-potential contacts from trade segment</li>
+          <li>📅 Schedule re-engagements for retail leads inactive >30 days</li>
+          <li>📈 Jennifer’s conversion rate spiked 14%—investigate and replicate</li>
+          <li>📌 Reminder: Drew Nash has overdue onboarding</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Rep Performance Comparison -->
+    <div class="bg-gray-800 p-6 rounded-lg shadow">
+      <h2 class="text-2xl font-semibold mb-4">Sales Rep Comparison</h2>
+      <canvas id="repComparisonChart" height="100"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const statsData = {
+      all: {
+        7: [1284, 426, 139, 942],
+        30: [5123, 1589, 497, 3242],
+        90: [14211, 4532, 1398, 8721],
+        365: [50312, 16324, 5934, 31987]
+      },
+      anna: {
+        7: [304, 88, 39, 240],
+        30: [1294, 421, 115, 912],
+        90: [3842, 1227, 328, 2752],
+        365: [13892, 4523, 1123, 9021]
+      },
+      chris: {
+        7: [390, 101, 52, 280],
+        30: [1605, 483, 135, 1071],
+        90: [4890, 1439, 385, 3120],
+        365: [17842, 5291, 1420, 10674]
+      },
+      jennifer: {
+        7: [590, 193, 48, 422],
+        30: [2224, 685, 165, 1259],
+        90: [7479, 1866, 470, 3849],
+        365: [25809, 8510, 1986, 6023]
+      }
+    };
+
+    const statLabels = [
+      'Total Contacts Created',
+      'Meetings Booked',
+      'Business Cards Scanned',
+      'Notes Captured'
+    ];
+
+    const statsGrid = document.getElementById('statsGrid');
+    const timeFilter = document.getElementById('timeFilter');
+    const repFilter = document.getElementById('repFilter');
+
+    function renderStats() {
+      const timeValue = timeFilter.value;
+      const repValue = repFilter.value;
+      const dataSet = statsData[repValue][timeValue];
+
+      statsGrid.innerHTML = '';
+      dataSet.forEach((val, i) => {
+        statsGrid.innerHTML += `
+          <div class="bg-gray-800 p-4 rounded-lg shadow">
+            <h2 class="text-lg font-semibold mb-2">${statLabels[i]}</h2>
+            <p class="text-3xl font-bold">${val.toLocaleString()}</p>
+          </div>`;
+      });
+    }
+
+    timeFilter.addEventListener('change', renderStats);
+    repFilter.addEventListener('change', renderStats);
+
+    window.onload = renderStats;
+
+    new Chart(document.getElementById('repComparisonChart').getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: ['Anna Cole', 'Chris Miles', 'Jennifer Voss'],
+        datasets: [
+          {
+            label: 'Meetings Booked',
+            data: [147, 161, 193],
+            backgroundColor: ['#f59e0b', '#3b82f6', '#10b981']
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            display: true,
+            labels: { color: '#ffffff' }
+          }
+        },
+        scales: {
+          x: { ticks: { color: '#ffffff' } },
+          y: { ticks: { color: '#ffffff' } }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
